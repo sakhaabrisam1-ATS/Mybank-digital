@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyBank Digital</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    background:#e7edf5;
+}
+
+.header{
+    background:#0066ff;
+    color:white;
+    padding:20px;
+    border-bottom-left-radius:20px;
+    border-bottom-right-radius:20px;
+}
+
+.saldoBox{
+    background:white;
+    color:black;
+    padding:15px;
+    border-radius:15px;
+    margin-top:10px;
+}
+
+.menu{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    padding:20px;
+}
+
+.box{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.box:hover{
+    transform:scale(1.03);
+}
+
+.icon{
+    font-size:35px;
+}
+
+.page{
+    display:none;
+    padding:20px;
+}
+
+input, select{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border:none;
+    border-radius:10px;
+    background:#0066ff;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0050cc;
+}
+
+.hasil{
+    margin-top:15px;
+    background:#f1f7ff;
+    padding:15px;
+    border-radius:10px;
+}
+
+img{
+    width:100%;
+    margin-top:15px;
+    border-radius:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+<h2>MyBank Digital</h2>
+
+<div class="saldoBox">
+<h3>Saldo</h3>
+<h2 id="saldoText">Rp 5.000.000</h2>
+</div>
+
+</div>
+
+<!-- HOME -->
+
+<div id="home">
+
+<div class="menu">
+
+<div class="box" onclick="buka('qris')">
+<div class="icon">📷</div>
+<h3>QRIS</h3>
+</div>
+
+<div class="box" onclick="buka('transfer')">
+<div class="icon">💸</div>
+<h3>TRANSFER</h3>
+</div>
+
+<div class="box" onclick="buka('topup')">
+<div class="icon">🏦</div>
+<h3>TOP UP</h3>
+</div>
+
+</div>
+
+</div>
+
+<!-- QRIS -->
+
+<div class="page" id="qris">
+
+<h2>Scan QRIS</h2>
+
+<input type="file" accept="image/*" onchange="scanQR(event)">
+
+<img id="preview" style="display:none;">
+
+<div class="hasil" id="hasilQR"></div>
+
+<button onclick="home()">Kembali</button>
+
+</div>
+
+<!-- TRANSFER -->
+
+<div class="page" id="transfer">
+
+<h2>Transfer Bank</h2>
+
+<select id="bank">
+<option>Bank Mandiri</option>
+<option>BCA</option>
+<option>BSI</option>
+</select>
+
+<input type="text" id="rek" placeholder="Nomor Rekening">
+
+<input type="text" id="nama" placeholder="Nama Penerima">
+
+<select id="currency">
+<option>IDR</option>
+<option>RINGGIT</option>
+<option>DOLAR AMERIKA</option>
+</select>
+
+<input type="number" id="jumlah" placeholder="Jumlah Transfer">
+
+<button onclick="transfer()">Kirim Transfer</button>
+
+<div class="hasil" id="hasilTransfer"></div>
+
+<button onclick="home()">Kembali</button>
+
+</div>
+
+<!-- TOP UP -->
+
+<div class="page" id="topup">
+
+<h2>Top Up Rekening</h2>
+
+<input type="number" id="topupJumlah" placeholder="Jumlah Top Up">
+
+<button onclick="topup()">Top Up Sekarang</button>
+
+<div class="hasil" id="hasilTopup"></div>
+
+<button onclick="home()">Kembali</button>
+
+</div>
+
+<script>
+
+let saldo = 5000000;
+
+let merchantAktif = "";
+
+let daftarMerchant = [
+"ALFA MART",
+"INDO SHOP",
+"TOKO MAJU",
+"CAFE SENJA",
+"MINI MARKET",
+"SULTAN STORE",
+"WARUNG DIGITAL",
+"KOPI NUSANTARA",
+"TOKO BERKAH",
+"MART JAYA"
+];
+
+function formatRupiah(angka){
+    return "Rp " + angka.toLocaleString("id-ID");
+}
+
+function updateSaldo(){
+    document.getElementById("saldoText").innerHTML =
+    formatRupiah(saldo);
+}
+
+function buka(id){
+
+    document.getElementById("home").style.display = "none";
+
+    let pages =
+    document.querySelectorAll(".page");
+
+    pages.forEach(function(page){
+        page.style.display = "none";
+    });
+
+    document.getElementById(id).style.display = "block";
+}
+
+function home(){
+
+    document.getElementById("home").style.display = "block";
+
+    let pages =
+    document.querySelectorAll(".page");
+
+    pages.forEach(function(page){
+        page.style.display = "none";
+    });
+}
+
+function transfer(){
+
+    let jumlah =
+    parseInt(document.getElementById("jumlah").value);
+
+    if(isNaN(jumlah)){
+        alert("Masukkan jumlah transfer");
+        return;
+    }
+
+    if(jumlah > saldo){
+        alert("Saldo tidak cukup");
+        return;
+    }
+
+    saldo -= jumlah;
+
+    updateSaldo();
+
+    let bank =
+    document.getElementById("bank").value;
+
+    let rek =
+    document.getElementById("rek").value;
+
+    let nama =
+    document.getElementById("nama").value;
+
+    let currency =
+    document.getElementById("currency").value;
+
+    document.getElementById("hasilTransfer").innerHTML = `
+    ✅ Transfer Berhasil<br><br>
+
+    Bank: ${bank}<br>
+    Rekening: ${rek}<br>
+    Nama: ${nama}<br>
+    Mata Uang: ${currency}<br>
+    Jumlah: ${formatRupiah(jumlah)}
+    `;
+}
+
+function topup(){
+
+    let nominal =
+    parseInt(document.getElementById("topupJumlah").value);
+
+    if(isNaN(nominal)){
+        alert("Masukkan nominal top up");
+        return;
+    }
+
+    saldo += nominal;
+
+    updateSaldo();
+
+    document.getElementById("hasilTopup").innerHTML = `
+    ✅ Top Up Berhasil<br><br>
+
+    Nominal:
+    ${formatRupiah(nominal)}
+    `;
+}
+
+function scanQR(event){
+
+    let file = event.target.files[0];
+
+    if(file){
+
+        let reader = new FileReader();
+
+        reader.onload = function(e){
+
+            document.getElementById("preview").src =
+            e.target.result;
+
+            document.getElementById("preview").style.display =
+            "block";
+
+            merchantAktif =
+            daftarMerchant[
+                Math.floor(
+                    Math.random() *
+                    daftarMerchant.length
+                )
+            ];
+
+            document.getElementById("hasilQR").innerHTML = `
+            ✅ QRIS berhasil dipindai<br><br>
+
+            Merchant:
+            <b>${merchantAktif}</b><br><br>
+
+            <input type="number"
+            id="nominalQR"
+            placeholder="Masukkan nominal pembayaran">
+
+            <button onclick="bayarQR()">
+            Bayar Sekarang
+            </button>
+            `;
+        }
+
+        reader.readAsDataURL(file);
+    }
+}
+
+function bayarQR(){
+
+    let nominal =
+    parseInt(
+        document.getElementById("nominalQR").value
+    );
+
+    if(isNaN(nominal)){
+        alert("Masukkan nominal pembayaran");
+        return;
+    }
+
+    if(nominal > saldo){
+        alert("Saldo tidak cukup");
+        return;
+    }
+
+    saldo -= nominal;
+
+    updateSaldo();
+
+    document.getElementById("hasilQR").innerHTML = `
+    ✅ Pembayaran QRIS Berhasil<br><br>
+
+    Merchant:
+    ${merchantAktif}<br>
+
+    Jumlah:
+    ${formatRupiah(nominal)}<br>
+
+    Status:
+    SUKSES
+    `;
+}
+
+updateSaldo();
+
+</script>
+
+</body>
+</html>
